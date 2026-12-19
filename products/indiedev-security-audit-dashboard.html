@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IndieDev Security Audit Dashboard</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --border: #334155;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #38bdf8;
+            --primary-hover: #0ea5e9;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --radius: 12px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+        header { background: var(--card-bg); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-weight: 700; font-size: 1.25rem; display: flex; align-items: center; gap: 0.5rem; color: var(--primary); }
+        .tagline { color: var(--text-muted); font-size: 0.875rem; display: none; }
+        @media(min-width: 768px) { .tagline { display: block; } }
+        
+        main { flex: 1; max-width: 1200px; width: 100%; margin: 0 auto; padding: 2rem 1rem; display: grid; gap: 2rem; }
+        
+        .dashboard-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+        @media(min-width: 1024px) { .dashboard-grid { grid-template-columns: 320px 1fr; } }
+
+        .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        
+        .score-card { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .score-ring { width: 140px; height: 140px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: 800; border: 8px solid var(--border); position: relative; margin-bottom: 1rem; transition: border-color 0.3s; }
+        
+        .tabs { display: flex; gap: 0.5rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; padding-bottom: 0.5rem; overflow-x: auto; }
+        .tab-btn { background: none; border: none; color: var(--text-muted); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; white-space: nowrap; }
+        .tab-btn.active { background: var(--primary); color: var(--bg); }
+        
+        .check-item { display: flex; align-items: flex-start; gap: 1rem; padding: 1rem; background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.75rem; transition: background 0.2s; }
+        .check-item:hover { background: rgba(255,255,255,0.04); }
+        .check-item input[type="checkbox"] { margin-top: 0.25s; width: 1.2rem; height: 1.2rem; accent-color: var(--primary); cursor: pointer; }
+        .check-content h4 { font-size: 1rem; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.5rem; }
+        .check-content p { color: var(--text-muted); font-size: 0.875rem; }
+        
+        .badge { font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700; text-transform: uppercase; }
+        .badge.high { background: rgba(239, 68, 68, 0.2); color: var(--danger); border: 1px solid var(--danger); }
+        .badge.med { background: rgba(245, 158, 11, 0.2); color: var(--warning); border: 1px solid var(--warning); }
+        .badge.low { background: rgba(56, 189, 248, 0.2); color: var(--primary); border: 1px solid var(--primary); }
+
+        .config-builder { display: grid; gap: 1rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        .form-group label { font-size: 0.875rem; font-weight: 600; color: var(--text-muted); }
+        .form-group input, .form-group select { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 0.75rem; border-radius: 8px; font-size: 0.9rem; }
+        
+        pre { background: #090d16; border: 1px solid var(--border); padding: 1rem; border-radius: 8px; overflow-x: auto; font-family: monospace; font-size: 0.85rem; color: #38bdf8; margin-top: 1rem; max-height: 300px; }
+        
+        .btn { background: var(--primary); color: var(--bg); border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; transition: background 0.2s; }
+        .btn:hover { background: var(--primary-hover); }
+        .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        .btn-secondary:hover { background: rgba(255,255,255,0.05); }
+
+        footer { text-align: center; padding: 1.5rem; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.875rem; }
+        .actions-bar { display: flex; gap: 1rem; margin-top: 1rem; }
+        .toast { position: fixed; bottom: 2rem; right: 2rem; background: var(--success); color: var(--bg); padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: none; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            IndieDev Security Audit
+        </div>
+        <div class="tagline">Audit your web app security & generate headers instantly</div>
+    </header>
+
+    <main>
+        <div class="dashboard-grid">
+            <!-- Sidebar / Score -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <div class="card score-card">
+                    <h3 style="margin-bottom: 1rem; font-size: 1rem; color: var(--text-muted);">Launch Readiness Score</h3>
+                    <div class="score-ring" id="scoreRing">0%</div>
+                    <p id="scoreText" style="font-size: 0.875rem; color: var(--text-muted);">Complete checks to calculate risk profile.</p>
+                    <div class="actions-bar" style="width: 100%;">
+                        <button class="btn btn-secondary" onclick="resetAudit()" style="width: 100%;">Reset Audit</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h4 style="margin-bottom: 0.75rem; font-size: 0.95rem;">Quick Stats</h4>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.875rem;">
+                        <span style="color: var(--text-muted);">High Risks Checked:</span>
+                        <span id="highRiskCount" style="font-weight: 700; color: var(--danger);">0 / 4</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.875rem;">
+                        <span style="color: var(--text-muted);">Total Completed:</span>
+                        <span id="totalCount" style="font-weight: 700;">0 / 12</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Interactive Panel -->
+            <div class="card">
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('audit', event)">Security Checklist</button>
+                    <button class="tab-btn" onclick="switchTab('config', event)">Config Generator</button>
+                </div>
+
+                <!-- Audit Tab -->
+                <div id="tab-audit" class="tab-content">
+                    <div style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                        <h3 style="font-size: 1.1rem;">Production Readiness Checklist</h3>
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">Auto-saves to browser</span>
+                    </div>
+                    <div id="checklistsContainer"></div>
+                </div>
+
+                <!-- Config Tab -->
+                <div id="tab-config" class="tab-content" style="display: none;">
+                    <h3 style="margin-bottom: 1rem; font-size: 1.1rem;">HTTP Security Headers Generator</h3>
+                    <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.5rem;">Configure your target platform and options to generate production-ready security headers.</p>
+                    
+                    <div class="config-builder">
+                        <div class="form-group">
+                            <label for="platformSelect">Target Platform</label>
+                            <select id="platformSelect" onchange="generateConfig()">
+                                <option value="nginx">Nginx</option>
+                                <option value="caddy">Caddy</option>
+                                <option value="nextjs">Next.js (next.config.js)</option>
+                                <option value="cloudflare">Cloudflare Workers / Transform Rules</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="domainInput">Primary Domain (for HSTS)</label>
+                            <input type="text" id="domainInput" value="example.com" oninput="generateConfig()">
+                        </div>
+                        <div class="form-group">
+                            <label>Generated Output</label>
+                            <pre id="configOutput"><code>Loading...</code></pre>
+                        </div>
+                        <button class="btn" onclick="copyConfig()">Copy Configuration</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast" class="toast">Configuration copied to clipboard!</div>
+
+    <footer>
+        Built by Quicksnips
+    </footer>
+
+    <script>
+        const checks = [
+            { id: 'auth_1', category: 'Authentication', title: 'Secure Password Hashing', desc: 'Using Argon2id, bcrypt, or scrypt with proper work factors.', risk: 'high' },
+            { id: 'auth_2', category: 'Authentication', title: 'HttpOnly & Secure Cookies', desc: 'Session tokens protected against XSS and interception.', risk: 'high' },
+            { id: 'auth_3', category: 'Authentication', title: 'Rate Limiting on Auth Routes', desc: 'Login/signup endpoints protected against brute-force attacks.', risk: 'high' },
+            
+            { id: 'api_1', category: 'API Security', title: 'Global Rate Limiting', desc: 'IP or user-based rate throttling applied to all public APIs.', risk: 'med' },
+            { id: 'api_2', category: 'API Security', title: 'CORS Properly Configured', desc: 'Access-Control-Allow-Origin restricted to trusted domains, not "*".', risk: 'high' },
+            { id: 'api_3', category: 'API Security', title: 'Input Validation & Sanitization', desc: 'All payload bodies validated via schema libraries (Zod, Joi, etc.).', risk: 'med' },
+            
+            { id: 'data_1', category: 'Data & Infra', title: 'Environment Secrets Isolated', desc: 'No API keys or database secrets committed to Git repositories.', risk: 'high' },
+            { id: 'data_2', category: 'Data & Infra', title: 'Database Prepared Statements', desc: 'Protection against SQL Injection via ORM or parameterized queries.', risk: 'high' },
+            { id: 'data_3', category: 'Data & Infra', title: 'HTTPS Enforced (HSTS)', desc: 'HTTP traffic permanently redirected to encrypted endpoints.', risk: 'med' },
+
+            { id: 'headers_1', category: 'HTTP Headers', title: 'Content Security Policy (CSP)', desc: 'Restricts resource loading (scripts, styles, images) to safe domains.', risk: 'med' },
+            { id: 'headers_2', category: 'HTTP Headers', title: 'X-Frame-Options / CSP Frame-Ancestors', desc: 'Prevents clickjacking attacks by blocking iframe embedding.', risk: 'low' },
+            { id: 'headers_3', category: 'HTTP Headers', title: 'Permissions-Policy', desc: 'Disables unused browser APIs (camera, geolocation, mic).', risk: 'low' }
+        ];
+
+        let state = JSON.parse(localStorage.getItem('indie_security_state') || '{}');
+
+        function initApp() {
+            renderChecklists();
+            updateDashboard();
+            generateConfig();
+        }
+
+        function renderChecklists() {
+            const container = document.getElementById('checklistsContainer');
+            container.innerHTML = '';
+            
+            checks.forEach(item => {
+                const checked = state[item.id] ? 'checked' : '';
+                const html = `
+                    <div class="check-item">
+                        <input type="checkbox" id="${item.id}" ${checked} onchange="toggleCheck('${item.id}')">
+                        <div class="check-content">
+                            <h4>${escapeHtml(item.title)} <span class="badge ${item.risk}">${item.risk} risk</span></h4>
+                            <p>${escapeHtml(item.desc)}</p>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+
+        function toggleCheck(id) {
+            state[id] = document.getElementById(id).checked;
+            localStorage.setItem('indie_security_state', JSON.stringify(state));
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            const total = checks.length;
+            const completed = checks.filter(item => state[item.id]).length;
+            
+            let highTotal = checks.filter(i => i.risk === 'high').length;
+            let highCompleted = checks.filter(i => i.risk === 'high' && state[i.id]).length;
+
+            const score = Math.round((completed / total) * 100);
+            
+            document.getElementById('scoreRing').innerText = score + '%';
+            document.getElementById('totalCount').innerText = `${completed} / ${total}`;
+            document.getElementById('highRiskCount').innerText = `${highCompleted} / ${highTotal}`;
+
+            const ring = document.getElementById('scoreRing');
+            if (score > 80) ring.style.borderColor = 'var(--success)';
+            else if (score > 40) ring.style.borderColor = 'var(--warning)';
+            else ring.style.borderColor = 'var(--danger)';
+
+            const text = document.getElementById('scoreText');
+            if (score === 100) text.innerText = 'App is hardened and launch-ready!';
+            else if (score >= 70) text.innerText = 'Good shape. Address remaining high risks.';
+            else text.innerText = 'Vulnerabilities detected. Fix high risks prior to launch.';
+        }
+
+        function resetAudit() {
+            if(confirm('Are you sure you want to reset your audit progress?')) {
+                state = {};
+                localStorage.removeItem('indie_security_state');
+                renderChecklists();
+                updateDashboard();
+            }
+        }
+
+        function switchTab(tabName, event) {
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById('tab-' + tabName).style.display = 'block';
+            event.currentTarget.classList.add('active');
+        }
+
+        function generateConfig() {
+            const platform = document.getElementById('platformSelect').value;
+            const domain = document.getElementById('domainInput').value || 'example.com';
+            let output = '';
+
+            const csp = "default-src 'self'; script-src 'self' 'unsafe-inline'; object-src 'none';";
+            const hsts = `max-age=63072000; includeSubDomains; preload`;
+            const permissions = "camera=(), microphone=(), geolocation=()";
+            const frameOptions = "DENY";
+
+            if (platform === 'nginx') {
+                output = `# Nginx Security Headers\nadd_header X-Frame-Options "${frameOptions}" always;\nadd_header X-Content-Type-Options "nosniff" always;\nadd_header Referrer-Policy "strict-origin-when-cross-origin" always;\nadd_header Strict-Transport-Security "${hsts}" always;\nadd_header Content-Security-Policy "${csp}" always;\nadd_header Permissions-Policy "${permissions}" always;`;
+            } else if (platform === 'caddy') {
+                output = `# Caddyfile Security Headers\nheader {\n    X-Frame-Options "${frameOptions}"\n    X-Content-Type-Options "nosniff"\n    Referrer-Policy "strict-origin-when-cross-origin"\n    Strict-Transport-Security "${hsts}"\n    Content-Security-Policy "${csp}"\n    Permissions-Policy "${permissions}"\n}`;
+            } else if (platform === 'nextjs') {
+                output = `// next.config.js\nmodule.exports = {\n  async headers() {\n    return [\n      {\n        source: '/(.*)',\n        headers: [\n          { key: 'X-Frame-Options', value: '${frameOptions}' },\n          { key: 'X-Content-Type-Options', value: 'nosniff' },\n          { key: 'Strict-Transport-Security', value: '${hsts}' },\n          { key: 'Content-Security-Policy', value: "${csp.replace(/"/g, '\\"')}" }\n        ],\n      },\n    ];\n  },\n};`;
+            } else if (platform === 'cloudflare') {
+                output = `// Cloudflare Transform Rule / Worker Snippet\nexport async function onRequest(context) {\n  const response = await context.next();\n  response.headers.set('X-Frame-Options', '${frameOptions}');\n  response.headers.set('X-Content-Type-Options', 'nosniff');\n  response.headers.set('Strict-Transport-Security', '${hsts}');\n  response.headers.set('Content-Security-Policy', "${csp}");\n  return response;\n}`;
+            }
+
+            document.getElementById('configOutput').innerText = output;
+        }
+
+        function copyConfig() {
+            const text = document.getElementById('configOutput').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const toast = document.getElementById('toast');
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 2500);
+            });
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
