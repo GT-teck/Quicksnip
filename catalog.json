@@ -1,16 +1,5 @@
 [
   {
-    "slug": "indiedev-security-audit-dashboard",
-    "product_title": "IndieDev Security Audit Dashboard",
-    "tagline": "Audit your web app security and generate production-ready configs in minutes.",
-    "price_usd": 24.0,
-    "problem_solved": "Solo developers and indie hackers frequently stall their project launches due to anxiety over web application security and a lack of dedicated infosec expertise. The IndieDev Security Audit Dashboard solves this by providing a structured, browser-based assessment tool. It guides developers through categorized checks covering authentication, API rate limiting, database safety, sensitive data exposure, and environment configuration. As items are completed, the dashboard computes a dynamic Launch Readiness Score, highlights high-risk vulnerabilities, and features an interactive configuration builder that outputs customized HTTP security headers (CSP, HSTS, CORS, Permissions-Policy) ready to paste into Caddy, Nginx, Next.js, or Cloudflare.",
-    "demo_url": "products/indiedev-security-audit-dashboard.html",
-    "checkout_url": "https://payhip.com",
-    "brand": "Quicksnips",
-    "created_at": "2026-12-19T21:03:34.556283+00:00"
-  },
-  {
     "slug": "domain-sales-valuation-toolkit",
     "product_title": "Domain Sales & Valuation Toolkit",
     "tagline": "Price unused domains, compare marketplace commissions, and export direct-sale landing pages.",
