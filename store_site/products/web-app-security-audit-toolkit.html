@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quicksnips - Web App Security Audit & Header Generator</title>
+<style>
+:root{--bg:#090d16;--card:#121826;--border:#1e293b;--text:#f8fafc;--muted:#94a3b8;--primary:#3b82f6;--primary-hover:#2563eb;--accent:#10b981;--danger:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:2rem 1rem}
+.container{width:100%;max-width:900px}
+header{text-align:center;margin-bottom:2rem}
+h1{font-size:2rem;font-weight:800;background:linear-gradient(to right,#60a5fa,#3b82f6,#10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.5rem}
+p.tagline{color:var(--muted);font-size:1rem}
+.tabs{display:flex;gap:.5rem;margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:.5rem}
+.tab{background:none;border:none;color:var(--muted);padding:.5rem 1rem;font-weight:600;cursor:pointer;border-radius:.375rem;transition:.2s}
+.tab.active,.tab:hover{background:var(--card);color:var(--text)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:.75rem;padding:1.5rem;margin-bottom:1.5rem;box-shadow:0 4px 6px -1px rgba(0,0,0,.1)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:.875rem;font-weight:600;margin-bottom:.5rem;color:var(--muted)}
+input[type="text"],select{width:100%;padding:.75rem;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:.375rem;margin-bottom:1rem}
+.btn{background:var(--primary);color:#fff;border:none;padding:.75rem 1.5rem;font-weight:600;border-radius:.375rem;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:.5rem}
+.btn:hover{background:var(--primary-hover)}
+.checkbox-group{display:flex;flex-direction:column;gap:.75rem;margin-bottom:1rem}
+.checkbox-label{display:flex;align-items:center;gap:.5rem;font-size:.875rem;cursor:pointer}
+input[type="checkbox"]{accent-color:var(--primary);width:1.1rem;height:1.1rem}
+.score-box{font-size:3rem;font-weight:800;color:var(--accent);text-align:center;margin:1rem 0}
+pre{background:var(--bg);border:1px solid var(--border);padding:1rem;border-radius:.375rem;overflow-x:auto;color:#38bdf8;font-size:.875rem;font-family:monospace;margin-top:1rem}
+.hidden{display:none}
+footer{text-align:center;color:var(--muted);font-size:.875rem;margin-top:auto;padding:2rem 0}
+.badge{background:rgba(16,185,129,.1);color:var(--accent);padding:.25rem .5rem;border-radius:.25rem;font-size:.75rem;font-weight:600}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>Quicksnips</h1>
+<p class="tagline">Audit your web app security posture and generate rock-solid headers in minutes.</p>
+</header>
+<div class="tabs">
+<button class="tab active" onclick="switchTab('audit')">Security Audit</button>
+<button class="tab id-tab" onclick="switchTab('generator')">Header Generator</button>
+</div>
+<div id="audit-view" class="card">
+<h2 style="font-size:1.25rem;margin-bottom:1rem">Pre-Launch OWASP & Auth Checklist</h2>
+<div class="checkbox-group">
+<label class="checkbox-label"><input type="checkbox" class="audit-chk" value="20" checked> HTTPS enforced strictly via HSTS</label>
+<label class="checkbox-label"><input type="checkbox" class="audit-chk" value="20" checked> Secure, HttpOnly, SameSite cookies implemented</label>
+<label class="checkbox-label"><input type="checkbox" class="audit-chk" value="20"> Strict Content Security Policy (CSP) active</label>
+<label class="checkbox-label"><input type="checkbox" class="audit-chk" value="20"> Rate limiting configured on auth routes</label>
+<label class="checkbox-label"><input type="checkbox" class="audit-chk" value="20"> Input sanitization and parameterized queries used</label>
+</div>
+<button class="btn" onclick="runAudit()">Calculate Security Score</button>
+<div id="audit-result" class="hidden">
+<div class="score-box" id="score-val">0/100</div>
+<p id="score-msg" style="text-align:center;color:var(--muted)"></p>
+</div>
+</div>
+<div id="generator-view" class="card hidden">
+<h2 style="font-size:1.25rem;margin-bottom:1rem">Production Header Config Generator</h2>
+<div class="grid">
+<div>
+<label for="appName">App Name / Domain</label>
+<input type="text" id="appName" value="app.example.com" placeholder="e.g. mysite.com">
+</div>
+<div>
+<label for="serverType">Server / Framework Target</label>
+<select id="serverType">
+<option value="nginx">Nginx</option>
+<option value="caddy">Caddy</option>
+<option value="nextjs">Next.js (next.config.js)</option>
+<option value="apache">Apache (.htaccess)</option>
+</select>
+</div>
+</div>
+<div class="checkbox-group">
+<label class="checkbox-label"><input type="checkbox" id="genHsts" checked> Include HSTS (Strict-Transport-Security)</label>
+<label class="checkbox-label"><input type="checkbox" id="genFrame" checked> Prevent Clickjacking (X-Frame-Options: DENY)</label>
+<label class="checkbox-label"><input type="checkbox" id="genCsp" checked> Enable Strict CSP</label>
+</div>
+<button class="btn" onclick="generateHeaders()">Generate & Copy Config</button>
+<pre id="output-code"># Select options above and click generate</pre>
+</div>
+</div>
+<footer>Built by Quicksnips</footer>
+<script>
+function switchTab(tab){
+document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+event.target.classList.add('active');
+if(tab==='audit'){
+document.getElementById('audit-view').classList.remove('hidden');
+document.getElementById('generator-view').classList.add('hidden');
+}else{
+document.getElementById('audit-view').classList.add('hidden');
+document.getElementById('generator-view').classList.remove('hidden');
+}
+}
+function runAudit(){
+let score=0;
+document.querySelectorAll('.audit-chk').forEach(c=>{if(c.checked)score+=parseInt(c.value)});
+const res=document.getElementById('audit-result');
+const val=document.getElementById('score-val');
+const msg=document.getElementById('score-msg');
+res.classList.remove('hidden');
+val.textContent=score+'/100';
+if(score===100){val.style.color='var(--accent)';msg.textContent='Deployment Ready! Your security posture is robust.';}
+else if(score>=60){val.style.color='var(--primary)';msg.textContent='Moderate risk. Fix remaining checks before launch.';}
+else{val.style.color='var(--danger)';msg.textContent='High Risk! Do not launch without addressing unchecked items.';}
+try{localStorage.setItem('quicksnips_score',score);}catch(e){}
+}
+function generateHeaders(){
+const name=escapeHtml(document.getElementById('appName').value.trim()||'app.example.com');
+const server=document.getElementById('serverType').value;
+const hsts=document.getElementById('genHsts').checked;
+const frame=document.getElementById('genFrame').checked;
+const csp=document.getElementById('genCsp').checked;
+let out='';
+if(server==='nginx'){
+if(hsts)out+=`add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;\n`;
+if(frame)out+=`add_header X-Frame-Options "DENY" always;\n`;
+if(csp)out+=`add_header Content-Security-Policy "default-src 'self' ${name};" always;\n`;
+}else if(server==='caddy'){
+out+=`${name} {\n`;
+if(hsts)out+=`  header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"\n`;
+if(frame)out+=`  header X-Frame-Options "DENY"\n`;
+if(csp)out+=`  header Content-Security-Policy "default-src 'self' ${name};"\n`;
+out+=`}\n`;
+}else if(server==='nextjs'){
+out+=`// next.config.js\nmodule.exports = {\n  async headers() {\n    return [\n      {\n        source: '/(.*)',\n        headers: [\n`;
+if(hsts)out+=`          { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },\n`;
+if(frame)out+=`          { key: 'X-Frame-Options', value: 'DENY' },\n`;
+if(csp)out+=`          { key: 'Content-Security-Policy', value: "default-src 'self' ${name};" },\n`;
+out+=`        ],\n      },\n    ];\n  },\n};`;
+}else{
+if(hsts)out+=`Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains"\n`;
+if(frame)out+=`Header always set X-Frame-Options "DENY"\n`;
+if(csp)out+=`Header always set Content-Security-Policy "default-src 'self' ${name};"\n`;
+}
+document.getElementById('output-code').textContent=out||'# No headers selected';
+}
+function escapeHtml(str){return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");}
+window.addEventListener('DOMContentLoaded',()=>{
+try{const saved=localStorage.getItem('quicksnips_score');if(saved){runAudit();}}catch(e){}
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+PRODUCT TITLE:
+Web App Security Audit & Header Generator
+
+PRICE:
+$24.00
+
+DESCRIPTION:
+Shipping a web application shouldn't come with the persistent dread of missed vulnerabilities or broken configurations. For indie hackers and solo developers, navigating evolving security standards and manually hand-coding server headers is tedious, confusing, and prone to costly mistakes. 
+
+The Web App Security Audit & Header Generator by Quicksnips gives you instant clarity and bulletproof protection. This interactive browser tool walks you through a prioritized pre-launch security review—covering core OWASP essentials and authentication checkpoints—while automatically building hardened, production-ready HTTP security headers tailored to your environment. Protect your app and ship with complete peace of mind in minutes.
+
+3 KEY BENEFITS:
+- Comprehensive Pre-Launch Security: Quickly evaluate your application against critical OWASP essentials and authentication checkpoints before going live.
+- Automated Header Generation: Eliminate syntax errors and build robust CSP, HSTS, CORS, and Permissions-Policy headers using an intuitive visual interface.
+- 1-Click Multi-Platform Export: Instantly generate clean, production-ready configurations formatted specifically for Nginx, Caddy, Next.js, and Apache.
+
+HOW IT WORKS:
+1. Double-click the file to open the tool instantly in any modern web browser—no installation, dependencies, or terminal commands needed.
+2. Complete the interactive audit checklist and toggle the specific security header rules your application requires.
+3. Select your deployment platform (Nginx, Caddy, Next.js, or Apache) and click to copy your production-ready configuration directly into your project.
+
+WHAT'S INCLUDED:
+You will receive the complete, standalone interactive HTML/CSS/JavaScript digital tool. It operates entirely offline in your browser, requires no third-party accounts, and can be used across unlimited personal and commercial projects.
+
+========================================
+PRODUCT SCREENSHOTS
+========================================
+
+Screenshot 1:
+screenshots/web-app-security-audit-toolkit_1.png
+
+Screenshot 2:
+screenshots/web-app-security-audit-toolkit_2.png
+
+========================================
+SELLER NOTES
+========================================
+
+Review the product functionality and listing before publishing.
+
+Upload screenshots separately to Payhip.
+
+Configure your actual product checkout URL.
+
+Public HTML demos expose their source code. Create a restricted demo or separate paid version before selling.

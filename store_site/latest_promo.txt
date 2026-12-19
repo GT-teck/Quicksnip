@@ -1,0 +1,1 @@
+Terrified of shipping your new web app with glaring security holes? Don't pay thousands for enterprise audits. The Web App Security Audit & Header Generator gives solo builders an interactive threat checklist and instant CSP config tool right in your browser. Pick it up on Quicksnips today!

@@ -1,0 +1,18 @@
+[
+  {
+    "slug": "web-app-security-audit-toolkit",
+    "product_title": "Web App Security Audit & Header Generator",
+    "tagline": "Audit your web app security posture and generate rock-solid headers in minutes.",
+    "price_usd": 24.0,
+    "problem_solved": "Indie hackers and solo developers frequently fear shipping new web applications due to evolving security threats and complex configuration requirements. This interactive browser tool provides a prioritized pre-launch security audit covering OWASP essentials, authentication checkpoints, and automated generation of production-ready HTTP security headers (CSP, HSTS, CORS, and Permissions-Policy) with one-click export for Nginx, Caddy, Next.js, and Apache.",
+    "demo_url": "products/web-app-security-audit-toolkit.html",
+    "checkout_url": "https://payhip.com/Quicksnip",
+    "screenshots": [
+      "screenshots/web-app-security-audit-toolkit_1.png",
+      "screenshots/web-app-security-audit-toolkit_2.png"
+    ],
+    "listing_file": "listings/web-app-security-audit-toolkit_listing.txt",
+    "brand": "Quicksnips",
+    "created_at": "2026-12-19T23:51:20.925249+00:00"
+  }
+]

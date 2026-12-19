@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090e1b">
+<meta name="description" content="Quicksnips creates affordable interactive business tools, calculators and productivity utilities.">
+<title>Quicksnips | Smart Tools. Quick Solutions.</title>
+<style>
+:root{--bg:#090e1b;--panel:#151e33;--text:#f6f8ff;--muted:#a2aec5;--accent:#756bff;--border:#29344d}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.6}
+a{color:inherit;text-decoration:none}
+.container{width:min(1160px,92%);margin:auto}
+nav{display:flex;justify-content:space-between;align-items:center;padding:26px 0;gap:15px}
+.logo{font-size:26px;font-weight:850;letter-spacing:-1px}
+.logo span{color:#a69eff}
+.nav-links{display:flex;gap:22px;color:var(--muted);font-size:14px;font-weight:650}
+.hero{text-align:center;padding:105px 0 95px}
+.eyebrow{display:inline-block;padding:8px 17px;border:1px solid #4b458e;border-radius:30px;color:#b6b0ff;background:#756bff15;font-size:12px;font-weight:800;letter-spacing:1px}
+h1{font-size:clamp(42px,7vw,78px);line-height:1.08;letter-spacing:-3px;margin:26px auto;max-width:900px}
+.gradient{background:linear-gradient(100deg,#a49aff,#56d7ff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero p{font-size:18px;color:var(--muted);max-width:660px;margin:0 auto 35px}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:13px 18px;border-radius:11px;font-size:14px;font-weight:750;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.primary{background:var(--accent);color:white}
+.primary:hover{background:#6258e9}
+.secondary{background:#202c45;color:#e7eaff;border:1px solid #34425f}
+.hero-btn{padding:16px 28px;font-size:16px}
+section{padding:35px 0 95px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:35px}
+.section-head h2{font-size:clamp(29px,4vw,38px);letter-spacing:-1px;margin:0}
+.section-head p{color:var(--muted);margin:6px 0}
+.count{color:#aaa4ff;font-weight:750;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:24px}
+.product-card{background:linear-gradient(155deg,#17213a,#101827);border:1px solid var(--border);border-radius:23px;padding:28px;display:flex;flex-direction:column;min-height:350px;transition:transform .2s,border-color .2s}
+.product-card:hover{transform:translateY(-5px);border-color:#756bff}
+.product-icon{width:56px;height:56px;display:grid;place-items:center;border-radius:16px;background:#756bff24;color:#aaa1ff;font-size:29px;margin-bottom:20px}
+.badge{font-size:11px;color:#aaa1ff;font-weight:850;letter-spacing:1px}
+.product-card h3{font-size:24px;line-height:1.3;margin:12px 0}
+.description{color:var(--muted);font-size:14px;flex-grow:1}
+.price{font-size:30px;font-weight:850;margin:20px 0}
+.actions{display:flex;flex-direction:column;gap:10px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.feature{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:27px}
+.feature h3{margin:0 0 10px}
+.feature p{color:var(--muted);font-size:14px;margin:0}
+.empty{color:var(--muted);padding:50px;text-align:center}
+footer{border-top:1px solid var(--border);padding:38px 0;color:var(--muted);font-size:13px;text-align:center}
+@media(max-width:650px){.hero{padding:70px 0}h1{letter-spacing:-1.5px}.section-head{align-items:start;flex-direction:column}.nav-links{gap:12px;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="container">
+<nav>
+<a class="logo" href="index.html">✦ Quick<span>snips</span></a>
+<div class="nav-links">
+<a href="#products">Explore Tools</a>
+<a href="#why-us">Why Quicksnips</a>
+</div>
+</nav>
+<header class="hero">
+<span class="eyebrow">✦ SMALL TOOLS. BIG DIFFERENCE.</span>
+<h1>Less busywork.<br><span class="gradient">More getting things done.</span></h1>
+<p>Meet Quicksnips: practical digital tools, smart calculators and simple business utilities designed to make your day easier.</p>
+<a class="btn primary hero-btn" href="#products">Explore Our Tools ↓</a>
+</header>
+<section id="products">
+<div class="section-head">
+<div>
+<h2>Find Your Next Favorite Tool</h2>
+<p>Affordable digital products built around real problems.</p>
+</div>
+<span class="count">1 Products Available</span>
+</div>
+<div class="grid">
+
+    <article class="product-card">
+      <div class="product-icon">✦</div>
+      <span class="badge">DIGITAL TOOL</span>
+      <h3>Web App Security Audit &amp; Header Generator</h3>
+      <p class="description">Audit your web app security posture and generate rock-solid headers in minutes.</p>
+      <div class="price">$24.00</div>
+      <div class="actions">
+        <a class="btn secondary"
+           href="products/web-app-security-audit-toolkit.html">
+          Live Demo
+        </a>
+        <a class="btn primary"
+           href="https://payhip.com/Quicksnip"
+           target="_blank"
+           rel="noopener noreferrer">
+          Buy Full Version ($24.00)
+        </a>
+      </div>
+    </article>
+    
+</div>
+</section>
+<section id="why-us">
+<div class="section-head">
+<div>
+<h2>Why Quicksnips?</h2>
+<p>Good tools should make life simpler, not harder.</p>
+</div>
+</div>
+<div class="features">
+<div class="feature">
+<h3>⚡ Quick to Use</h3>
+<p>Focused tools that help you get straight to the task.</p>
+</div>
+<div class="feature">
+<h3>🎯 Built for Real Problems</h3>
+<p>Practical utilities designed around everyday challenges.</p>
+</div>
+<div class="feature">
+<h3>💻 Try Before You Buy</h3>
+<p>Explore interactive browser demos before deciding.</p>
+</div>
+</div>
+</section>
+</div>
+<footer>
+<div class="container">
+<p>✦ Quicksnips | Smart tools. Quick solutions.</p>
+<p>© 2026 Quicksnips. All rights reserved.</p>
+<p>Checkout links must be verified before launch.</p>
+</div>
+</footer>
+</body>
+</html>
