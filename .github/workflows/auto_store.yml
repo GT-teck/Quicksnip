@@ -1,0 +1,36 @@
+name: Autonomous Quicksnips Store Builder
+
+on:
+  schedule:
+    - cron: '0 */12 * * *' # Runs automatically every 12 hours
+  workflow_dispatch:       # Lets you trigger a run manually anytime with 1 click
+
+jobs:
+  build-product:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout store repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies and Chromium
+        run: |
+          pip install -U google-genai playwright
+          playwright install chromium
+
+      - name: Run AI Workforce
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python workforce.py
+
+      - name: Publish new product to live site
+        run: |
+          git config --global user.name "Quicksnips Bot"
+          git config --global user.email "bot@quicksnips.local"
+          git add .
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-added new Quicksnips product" && git push)
