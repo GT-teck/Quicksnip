@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quicksnips - Domain Sales & Valuation Toolkit</title>
+<style>
+:root {
+  --bg: #090d16;
+  --card-bg: #121826;
+  --card-border: #1e293b;
+  --primary: #38bdf8;
+  --primary-glow: rgba(56, 189, 248, 0.15);
+  --accent: #10b981;
+  --text: #f8fafc;
+  --text-muted: #94a3b8;
+  --danger: #f43f5e;
+  --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+header { border-bottom: 1px solid var(--card-border); background: rgba(18,24,38,0.7); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 100; }
+.header-inner { max-width: 1200px; margin: 0 auto; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+.logo { font-size: 1.25rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 0.55rem; }
+.logo span { background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.badge { background: var(--primary-glow); color: var(--primary); padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; border: 1px solid rgba(56,189,248,0.3); }
+main { max-width: 1200px; width: 100%; margin: 0 auto; padding: 2rem; flex: 1; }
+.hero { margin-bottom: 2rem; }
+.hero h1 { font-size: 2.25rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -0.025em; }
+.hero p { color: var(--text-muted); font-size: 1.05rem; }
+.tabs { display: flex; gap: 0.75rem; margin-bottom: 2rem; border-bottom: 1px solid var(--card-border); padding-bottom: 1rem; overflow-x: auto; }
+.tab-btn { background: transparent; border: 1px solid var(--card-border); color: var(--text-muted); padding: 0.6rem 1.25rem; border-radius: var(--radius); font-weight: 500; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+.tab-btn.active, .tab-btn:hover { background: var(--primary-glow); border-color: var(--primary); color: var(--primary); }
+.view { display: none; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.view.active { display: grid; }
+.full-width { grid-column: span 2; }
+@media(max-width: 900px) { .view { grid-template-columns: 1fr; } .full-width { grid-column: span 1; } }
+.card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 1.75rem; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+.card h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem; }
+.form-group { margin-bottom: 1.25rem; }
+label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.5rem; }
+input, select, textarea { width: 100%; background: #090d16; border: 1px solid var(--card-border); color: var(--text); padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.95rem; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+.btn { background: linear-gradient(135deg, var(--primary), #0284c7); color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%; transition: opacity 0.2s; }
+.btn:hover { opacity: 0.9; }
+.btn-accent { background: linear-gradient(135deg, var(--accent), #059669); }
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+.stat-box { background: rgba(9,13,22,0.5); border: 1px solid var(--card-border); padding: 1rem; border-radius: 8px; }
+.stat-box .val { font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-top: 0.25rem; }
+.stat-box.accent .val { color: var(--accent); }
+.market-row { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--card-border); font-size: 0.9rem; }
+.market-row:last-child { border-bottom: none; }
+.code-box { background: #05070c; border: 1px solid var(--card-border); padding: 1rem; border-radius: 8px; font-family: monospace; font-size: 0.85rem; color: var(--primary); max-height: 250px; overflow-y: auto; white-space: pre-wrap; margin-bottom: 1rem; }
+.portfolio-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+.portfolio-table th, .portfolio-table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--card-border); font-size: 0.9rem; }
+.portfolio-table th { color: var(--text-muted); font-weight: 600; }
+footer { border-top: 1px solid var(--card-border); padding: 1.5rem; text-align: center; color: var(--text-muted); font-size: 0.85rem; margin-top: auto; background: rgba(18,24,38,0.3); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">⚡ Quicksnips <span>Domain Toolkit</span></div>
+    <div class="badge">Pro Valuation Engine v2.4</div>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>Domain Sales & Valuation Toolkit</h1>
+    <p>Price dormant digital assets, mitigate renewal holding drag, simulate marketplace commissions, and export standalone sales pages.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchView('valuation')">Valuation & Marketplace</button>
+    <button class="tab-btn" onclick="switchView('pitch')">Outreach Pitch Generator</button>
+    <button class="tab-btn" onclick="switchView('landing')">Landing Page Generator</button>
+    <button class="tab-btn" onclick="switchView('portfolio')">Portfolio Tracker</button>
+  </div>
+
+  <!-- VIEW 1: VALUATION -->
+  <div id="view-valuation" class="view active">
+    <div class="card">
+      <h2>🔍 Asset Parameters</h2>
+      <div class="form-group">
+        <label for="domainInput">Domain Name</label>
+        <input type="text" id="domainInput" value="CloudSaaS.io" placeholder="e.g. startupname.com">
+      </div>
+      <div class="form-group">
+        <label for="tldTier">TLD Tier</label>
+        <select id="tldTier">
+          <option value="1.5">.com / .ai (Tier 1 - Premium)</option>
+          <option value="1.2">.io / .co / .tech (Tier 2 - Tech)</option>
+          <option value="1.0" selected>.net / .org / .app (Tier 3 - Standard)</option>
+          <option value="0.7">Country Code / Niche TLDs (Tier 4)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="holdingYears">Years Held / Planned Hold (Drag Calc)</label>
+        <input type="number" id="holdingYears" value="3" min="1" max="20">
+      </div>
+      <div class="form-group">
+        <label for="annualFee">Annual Renewal Fee ($)</label>
+        <input type="number" id="annualFee" value="15" min="1" max="500">
+      </div>
+      <button class="btn" onclick="runValuation()">Calculate Value & Payouts</button>
+    </div>
+
+    <div class="card">
+      <h2>📊 Valuation & Net Net Payouts</h2>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <label>Estimated Buyout Valuation</label>
+          <div class="val" id="resValuation">$4,500</div>
+        </div>
+        <div class="stat-box accent">
+          <label>Holding Drag (Total Cost)</label>
+          <div class="val" id="resDrag">$45</div>
+        </div>
+      </div>
+      <label style="margin-bottom:0.75rem;">Marketplace Commission Matrix (Estimated Net)</label>
+      <div id="matrixResults">
+        <div class="market-row"><span>Afternic (15% Comm)</span><strong id="netAfternic">$3,825</strong></div>
+        <div class="market-row"><span>Sedo (15% Comm)</span><strong id="netSedo">$3,825</strong></div>
+        <div class="market-row"><span>Escrow.com (1.5% Fee)</span><strong id="netEscrow">$4,432</strong></div>
+        <div class="market-row"><span>Direct Stripe Checkout (0.5%)</span><strong id="netStripe">$4,477</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: PITCH GENERATOR -->
+  <div id="view-pitch" class="view">
+    <div class="card">
+      <h2>✉️ Corporate Outreach Builder</h2>
+      <div class="form-group">
+        <label for="pitchDomain">Target Domain</label>
+        <input type="text" id="pitchDomain" value="CloudSaaS.io">
+      </div>
+      <div class="form-group">
+        <label for="prospectCompany">Prospect Company Name</label>
+        <input type="text" id="prospectCompany" value="Acme Cloud Inc">
+      </div>
+      <div class="form-group">
+        <label for="prospectName">Decision Maker Name</label>
+        <input type="text" id="prospectName" value="Alex">
+      </div>
+      <button class="btn" onclick="generatePitch()">Generate Pitch Email</button>
+    </div>
+    <div class="card">
+      <h2>📤 Generated Outbound Script</h2>
+      <div class="code-box" id="pitchOutput">Click generate to build cold outreach email...</div>
+      <button class="btn btn-accent" onclick="copyPitch()">Copy to Clipboard</button>
+    </div>
+  </div>
+
+  <!-- VIEW 3: LANDING PAGE EXPORTER -->
+  <div id="view-landing" class="view">
+    <div class="card">
+      <h2>🌐 Landing Page Config</h2>
+      <div class="form-group">
+        <label for="lpDomain">Domain Name</label>
+        <input type="text" id="lpDomain" value="CloudSaaS.io">
+      </div>
+      <div class="form-group">
+        <label for="lpPrice">Bin Price ($ USD)</label>
+        <input type="number" id="lpPrice" value="4500">
+      </div>
+      <div class="form-group">
+        <label for="lpEmail">Contact Email / Escrow Link</label>
+        <input type="email" id="lpEmail" value="sales@quicksnips.com">
+      </div>
+      <button class="btn" onclick="generateLandingHTML()">Compile Landing Page</button>
+    </div>
+    <div class="card">
+      <h2>📦 Zero-Dependency HTML Export</h2>
+      <div class="code-box" id="landingOutput">&lt;!DOCTYPE html&gt;&#10;&lt;html&gt;&#10;... Configure parameters and compile code.</div>
+      <button class="btn btn-accent" onclick="downloadLandingPage()">Download index.html</button>
+    </div>
+  </div>
+
+  <!-- VIEW 4: PORTFOLIO TRACKER -->
+  <div id="view-portfolio" class="view">
+    <div class="card full-width">
+      <h2>💼 Portfolio Assets & Drag Manager</h2>
+      <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+        <input type="text" id="newDom" placeholder="domain.com" style="flex:2;">
+        <input type="number" id="newCost" placeholder="Annual Cost ($)" style="flex:1;">
+        <button class="btn" style="width: auto;" onclick="addPortfolioItem()">Add Domain</button>
+      </div>
+      <table class="portfolio-table">
+        <thead>
+          <tr>
+            <th>Domain</th>
+            <th>Annual Renewal</th>
+            <th>5-Yr Holding Drag</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="portfolioList">
+          <!-- Dynamically populated -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Built by Quicksnips
+</footer>
+
+<script>
+function switchView(viewName) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + viewName).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function runValuation() {
+  const domain = document.getElementById('domainInput').value.trim() || 'domain.com';
+  const tldFactor = parseFloat(document.getElementById('tldTier').value);
+  const years = parseInt(document.getElementById('holdingYears').value) || 3;
+  const annualFee = parseFloat(document.getElementById('annualFee').value) || 15;
+
+  // Algorithmic estimation heuristic
+  const baseScore = domain.split('.')[0].length <= 7 ? 3500 : 1500;
+  const valuation = Math.round(baseScore * tldFactor);
+  const totalDrag = years * annualFee;
+
+  document.getElementById('resValuation').innerText = '$' + valuation.toLocaleString();
+  document.getElementById('resDrag').innerText = '$' + totalDrag.toLocaleString();
+
+  document.getElementById('netAfternic').innerText = '$' + Math.round(valuation * 0.85).toLocaleString();
+  document.getElementById('netSedo').innerText = '$' + Math.round(valuation * 0.85).toLocaleString();
+  document.getElementById('netEscrow').innerText = '$' + Math.round(valuation * 0.985).toLocaleString();
+  document.getElementById('netStripe').innerText = '$' + Math.round(valuation * 0.995).toLocaleString();
+}
+
+function generatePitch() {
+  const domain = escapeHTML(document.getElementById('pitchDomain').value);
+  const company = escapeHTML(document.getElementById('prospectCompany').value);
+  const name = escapeHTML(document.getElementById('prospectName').value);
+
+  const script = `Subject: Inquiry regarding ${domain} acquisition for ${company}
+
+Hi ${name},
+
+I hope this email finds you well. I noticed ${company}'s ongoing scaling efforts in the tech sector. 
+
+I am currently holding the direct match asset ${domain}. Given your strong market presence, I wanted to reach out directly before listing the domain on public brokerages (where commissions drive up acquisition costs).
+
+Are you currently open to securing ${domain} for direct corporate transfer? 
+
+Best regards,
+Domain Asset Manager`;
+
+  document.getElementById('pitchOutput').innerText = script;
+}
+
+function copyPitch() {
+  const text = document.getElementById('pitchOutput').innerText;
+  navigator.clipboard.writeText(text);
+  alert('Pitch copied to clipboard!');
+}
+
+let portfolio = JSON.parse(localStorage.getItem('qs_portfolio')) || [
+  { domain: 'CloudSaaS.io', cost: 15 },
+  { domain: 'DevMetrics.com', cost: 12 }
+];
+
+function renderPortfolio() {
+  const tbody = document.getElementById('portfolioList');
+  tbody.innerHTML = '';
+  portfolio.forEach((item, index) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${escapeHTML(item.domain)}</td>
+      <td>$${escapeHTML(String(item.cost))}</td>
+      <td>$${escapeHTML(String(item.cost * 5))}</td>
+      <td><button class="btn" style="padding:0.25rem 0.5rem; font-size:0.8rem; background:var(--danger);" onclick="removePortfolio(${index})">Remove</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  localStorage.setItem('qs_portfolio', JSON.stringify(portfolio));
+}
+
+function addPortfolioItem() {
+  const dom = document.getElementById('newDom').value.trim();
+  const cost = parseFloat(document.getElementById('newCost').value);
+  if(!dom || isNaN(cost)) return alert('Please enter valid domain and cost.');
+  portfolio.push({ domain: dom, cost: cost });
+  document.getElementById('newDom').value = '';
+  document.getElementById('newCost').value = '';
+  renderPortfolio();
+}
+
+function removePortfolio(index) {
+  portfolio.splice(index, 1);
+  renderPortfolio();
+}
+
+let compiledLandingHTML = '';
+function generateLandingHTML() {
+  const domain = escapeHTML(document.getElementById('lpDomain').value);
+  const price = escapeHTML(document.getElementById('lpPrice').value);
+  const email = escapeHTML(document.getElementById('lpEmail').value);
+
+  compiledLandingHTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>${domain} - For Sale</title>
+<style>
+body { background: #090d16; color: #fff; font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+.box { text-align: center; max-width: 500px; padding: 2rem; border: 1px solid #1e293b; border-radius: 12px; background: #121826; }
+h1 { font-size: 2.5rem; margin-bottom: 0.5rem; color: #38bdf8; }
+p { color: #94a3b8; margin-bottom: 1.5rem; }
+.price { font-size: 1.75rem; font-weight: bold; margin-bottom: 1.5rem; color: #10b981; }
+.btn { background: #38bdf8; color: #090d16; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>${domain}</h1>
+  <p>This premium domain name is currently available for immediate acquisition.</p>
+  <div class="price">Buy It Now: $${price} USD</div>
+  <a href="mailto:${email}?subject=Inquiry to purchase ${domain}" class="btn">Inquire / Buy Domain</a>
+</div>
+</body>
+</html>
