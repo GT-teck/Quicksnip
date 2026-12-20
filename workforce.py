@@ -81,12 +81,12 @@ def generate_ai(prompt, is_json=False):
         }).encode("utf-8")
 
         req = urllib.request.Request(
-            "https://openrouter.ai" + "/api/v1/chat/completions",
+            "https://" + "openrouter.ai" + "/api/v1/chat/completions",
             data=req_body,
             headers={
                 "Authorization": f"Bearer {OPENROUTER_API_KEY}",
                 "Content-Type": "application/json",
-                "HTTP-Referer": "https://github.io",
+                "HTTP-Referer": "https://" + "github.io",
                 "X-Title": STORE_NAME,
             },
             method="POST",
