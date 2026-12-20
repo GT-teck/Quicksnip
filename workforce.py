@@ -99,7 +99,7 @@ def generate_ai(prompt, is_json=False):
     raise RuntimeError("No working AI provider available.")
 def agent_researcher(existing_slugs):
     log("AGENT 1: Scanning live Hacker News threads for product ideas...")
-    url = "https://algolia.com" + "/api/v1/search_by_date?tags=ask_hn$hitsPerPage=30"
+    url = "https://" + "hn." + "https://algolia.com" + "/api/v1/search_by_date?tags=ask_hn$hitsPerPage=30"
     req = urllib.request.Request(url, headers={"User-Agent": "QuicksnipsBot/1.0"})
     with urllib.request.urlopen(req, timeout=20) as resp:
         hits = json.loads(resp.read().decode("utf-8")).get("hits", [])
