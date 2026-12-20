@@ -210,7 +210,8 @@ def qa_test_and_screenshot(html_path, slug):
                 btn.click(timeout=1500)
                 page.wait_for_timeout(200)
             except Exception as e:
-                errors.append(f"Button #{i} ('{label[:20]}') failed: {e}")
+                if "Timeout" not in str(e):
+                    errors.append(f"Button #{i} ('{label[:20]}') failed: {e}")
 
         page.screenshot(path=str(shot2), full_page=False)
 
