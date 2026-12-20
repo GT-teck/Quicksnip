@@ -202,6 +202,8 @@ def qa_test_and_screenshot(html_path, slug):
         for i in range(min(buttons.count(), 15)):
             btn = buttons.nth(i)
             try:
+                 if not btn.is_visible():
+                     continue
                 label = (btn.inner_text(timeout=1000) or "").lower()
                 if any(w in label for w in ("clear", "reset", "delete")):
                     continue
