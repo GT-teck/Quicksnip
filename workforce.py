@@ -15,7 +15,7 @@ GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"]
 OPENROUTER_MODEL = "openrouter/free"
 
 STORE_NAME = "Quicksnips"
-CHECKOUT_URL = "https://payhip.com"
+CHECKOUT_URL = "https://payhip.com" + "/Quicksnip"
 
 STORE_DIR = Path("store_site")
 PRODUCTS_DIR = STORE_DIR / "products"
@@ -81,7 +81,7 @@ def generate_ai(prompt, is_json=False):
         }).encode("utf-8")
 
         req = urllib.request.Request(
-            "https://openrouter.ai",
+            "https://openrouter.ai" + "/api/v1/chat/completions",
             data=req_body,
             headers={
                 "Authorization": f"Bearer {OPENROUTER_API_KEY}",
@@ -99,7 +99,7 @@ def generate_ai(prompt, is_json=False):
     raise RuntimeError("No working AI provider available.")
 def agent_researcher(existing_slugs):
     log("AGENT 1: Scanning live Hacker News threads for product ideas...")
-    url = "https://algolia.com"
+    url = "https://algolia.com" + "/api/v1/search_by_date?tags=ask_hn$hitsPerPage=30"
     req = urllib.request.Request(url, headers={"User-Agent": "QuicksnipsBot/1.0"})
     with urllib.request.urlopen(req, timeout=20) as resp:
         hits = json.loads(resp.read().decode("utf-8")).get("hits", [])
