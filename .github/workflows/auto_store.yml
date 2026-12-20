@@ -28,7 +28,7 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           python workforce.py
-          cp -r store_site/* .
+          cp -rf store_site/* .
 
       - name: Publish new product to live site
         run: |
