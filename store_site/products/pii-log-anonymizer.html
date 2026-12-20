@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PII Log & Payload Anonymizer | Quicksnips</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --card-border: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --danger: #f43f5e;
+            --success: #10b981;
+            --code-bg: #090d16;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+            padding: 1rem;
+        }
+
+        header {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto 1.5rem auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 1rem;
+        }
+
+        .brand-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-main);
+        }
+
+        h1 span {
+            color: var(--accent);
+        }
+
+        .badge {
+            background-color: rgba(56, 189, 248, 0.1);
+            color: var(--accent);
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            font-weight: 500;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        main {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 900px) {
+            main {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .panel {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .panel-header {
+            padding: 0.75rem 1rem;
+            background-color: rgba(15, 23, 42, 0.4);
+            border-bottom: 1px solid var(--card-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .panel-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .controls-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        select, button {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            border: 1px solid var(--card-border);
+            padding: 0.35rem 0.75rem;
+            border-radius: 0.375rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        select:focus, button:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        button {
+            background-color: var(--accent);
+            color: #0f172a;
+            font-weight: 600;
+            border: none;
+        }
+
+        button:hover {
+            background-color: var(--accent-hover);
+        }
+
+        button.secondary {
+            background-color: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--card-border);
+        }
+
+        button.secondary:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .editor-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            min-height: 300px;
+        }
+
+        textarea {
+            width: 100%;
+            flex: 1;
+            background-color: var(--code-bg);
+            color: var(--text-main);
+            border: none;
+            padding: 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            resize: none;
+            line-height: 1.6;
+        }
+
+        .output-view {
+            width: 100%;
+            flex: 1;
+            background-color: var(--code-bg);
+            color: var(--text-main);
+            border: none;
+            padding: 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            margin: 0;
+        }
+
+        .stats-bar {
+            background-color: rgba(15, 23, 42, 0.6);
+            border-top: 1px solid var(--card-border);
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: rgba(244, 63, 94, 0.1);
+            color: var(--danger);
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .stat-badge.safe {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        footer {
+            max-width: 1200px;
+            width: 100%;
+            margin: 1.5rem auto 0 auto;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--card-border);
+            padding-top: 1rem;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: var(--success);
+            color: #0f172a;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 0.5rem;
+            }
+            .panel-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .controls-group {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand-area">
+            <h1>🔒 PII Log & Payload Anonymizer</h1>
+            <div class="badge">100% Client-Side Offline</div>
+        </div>
+        <div class="subtitle">Securely sanitize server logs, HAR captures, and JSON responses instantly without exposing data to the cloud.</div>
+    </header>
+
+    <main>
+        <!-- Input Panel -->
+        <section class="panel">
+            <div class="panel-header">
+                <span class="panel-title">Raw Input Payload</span>
+                <div class="controls-group">
+                    <select id="sample-select" aria-label="Load Sample Payload">
+                        <option value="" disabled selected>Load sample...</option>
+                        <option value="json">Sample JSON API response</option>
+                        <option value="log">Sample Auth/Server Log</option>
+                        <option value="har">Sample HAR Header dump</option>
+                    </select>
+                    <button class="secondary" id="btn-clear" title="Clear Input">Clear</button>
+                </div>
+            </div>
+            <div class="editor-container">
+                <textarea id="input-payload" placeholder="Paste logs, JSON payloads, or text containing PII here...">{
+  "user": {
+    "id": 89234,
+    "name": "Sarah Jenkins",
+    "email": "sarah.jenkins@acme-corp.io",
+    "phone": "+1-555-839-2011",
+    "ip_address": "192.168.1.45"
+  },
+  "request": {
+    "path": "/api/v2/checkout",
+    "auth_token": "Bearer sk_live_9f83n2019a8bc76d543ef",
+    "credit_card": "4532-7182-9018-2231"
+  }
+}</textarea>
+            </div>
+            <div class="stats-bar">
+                <span id="input-stats">Chars: 374 | Lines: 14</span>
+                <button class="secondary" style="font-size: 0.75rem; padding: 0.15rem 0.5rem;" id="btn-paste">Paste Clipboard</button>
+            </div>
+        </section>
+
+        <!-- Output Panel -->
+        <section class="panel">
+            <div class="panel-header">
+                <span class="panel-title">Anonymized Output</span>
+                <div class="controls-group">
+                    <select id="mode-select" aria-label="Anonymization Strategy">
+                        <option value="deterministic">Deterministic [TAG]</option>
+                        <option value="faker">Realistic Fake Data</option>
+                    </select>
+                    <button id="btn-copy">Copy Output</button>
+                </div>
+            </div>
+            <div class="editor-container">
+                <pre id="output-payload" class="output-view"></pre>
+            </div>
+            <div class="stats-bar">
+                <span id="pii-count-badge" class="stat-badge">Scanning...</span>
+                <span id="output-stats">Anonymized</span>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Built by Quicksnips
+    </footer>
+
+    <div class="toast" id="toast">Copied to clipboard!</div>
+
+    <script>
+        // Sample templates
+        const samples = {
+            json: JSON.stringify({
+                "user": {
+                    "id": 89234,
+                    "name": "Sarah Jenkins",
+                    "email": "sarah.jenkins@acme-corp.io",
+                    "phone": "+1-555-839-2011",
+                    "ip_address": "192.168.1.45"
+                },
+                "request": {
+                    "path": "/api/v2/checkout",
+                    "auth_token": "Bearer sk_live_9f83n2019a8bc76d543ef",
+                    "credit_card": "4532-7182-9018-2231"
+                }
+            }, null, 2),
+            log: `[2023-10-25 14:22:10] INFO auth_service: User login successful. 
+Username: j_doe91, Email: john.doe@enterprise-tech.com, IP: 10.0.42.151
+Session Token initialized: tok_sess_89fbc76102934a
+Query execution time: 42ms | User-Agent: Mozilla/5.0`,
+            har: `"headers": [
+  { "name": "Host", "value": "api.internal.net" },
+  { "name": "Authorization", "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFsaWNlIFNtaXRoIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c" },
+  { "name": "X-Forwarded-For", "value": "172.16.254.1" },
+  { "name": "Cookie", "value": "session_id=99283104928104; user_email=alice.smith@secure-corp.org" }
+]`
+        };
+
+        // Realistic fake generation pools
+        const fakePools = {
+            names: ["Alex Mercer", "Jordan Lee", "Taylor Swift", "Morgan Freeman", "Samwise Gamgee", "Chris Pratt"],
+            emails: ["user_test@example.com", "dev_sandbox@sample.org", "qa_tester@domain.test", "support_rep@company.net"],
+            phones: ["+1-555-019-2831", "+1-555-918-2234", "+1-555-412-8899"],
+            ips: ["127.0.0.1", "192.168.0.10", "10.0.0.25", "172.16.0.4"],
+            tokens: ["Bearer tk_mock_893201948abc76ef", "Bearer eyJhbGciOiJIUzI...", "ApiKey_Mock_0918234765"],
+            cards: ["1234-5678-9012-3456", "9876-5432-1098-7654"],
+            uuids: ["a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d", "f47ac10b-58cc-4372-a567-0e02b2c3d479"]
+        };
+
+        let fakeCache = {};
+
+        function getDeterministicFake(type, originalValue) {
+            if (!fakeCache[type]) fakeCache[type] = {};
+            if (!fakeCache[type][originalValue]) {
+                const pool = fakePools[type] || ["MOCK_VALUE"];
+                // Pick deterministically based on string hash length/char codes to stay stable
+                let hash = 0;
+                for (let i = 0; i < originalValue.length; i++) {
+                    hash = (hash << 5) - hash + originalValue.charCodeAt(i);
+                    hash |= 0;
+                }
+                const index = Math.abs(hash) % pool.length;
+                fakeCache[type][originalValue] = pool[index];
+            }
+            return fakeCache[type][originalValue];
+        }
+
+        // Regex patterns for PII detection
+        const piiRules = [
+            {
+                name: 'Credit Card',
+                type: 'cards',
+                regex: /\b(?:\d{4}[-\s]?){3}\d{4}\b/g,
+                tag: '[CREDIT_CARD]'
+            },
+            {
+                name: 'JSON/String Auth Tokens & JWT',
+                type: 'tokens',
+                regex: /\b(bearer\s+[a-zA-Z0-9_\-\.]+|sk_live_[a-zA-Z0-9]+|tok_[a-zA-Z0-9]+|eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+)\b/gi,
+                tag: '[AUTH_TOKEN]'
+            },
+            {
+                name: 'Email Address',
+                type: 'emails',
+                regex: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g,
+                tag: '[EMAIL]'
+            },
+            {
+                name: 'IP Address (IPv4)',
+                type: 'ips',
+                regex: /\b(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\b/g,
+                tag: '[IP_ADDRESS]'
+            },
+            {
+                name: 'Phone Number',
+                type: 'phones',
+                regex: /\b(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\b/g,
+                tag: '[PHONE_NUMBER]'
+            }
+        ];
+
+        // Specific key-based heuristics for JSON logs (like name, password, etc.)
+        const keyHeuristics = {
+            name: { type: 'names', tag: '[FULL_NAME]' },
+            fullname: { type: 'names', tag: '[FULL_NAME]' },
+            username: { type: 'names', tag: '[USERNAME]' },
+            password: { type: null, tag: '[REDACTED]' },
+            secret: { type: null, tag: '[REDACTED]' },
+            apikey: { type: 'tokens', tag: '[API_KEY]' },
+            token: { type: 'tokens', tag: '[AUTH_TOKEN]' }
+        };
+
+        function processText(text, mode) {
+            let matchCount = 0;
+            let processed = text;
+
+            // 1. Regex pattern matching
+            piiRules.forEach(rule => {
+                processed = processed.replace(rule.regex, (match) => {
+                    matchCount++;
+                    if (mode === 'faker') {
+                        return getDeterministicFake(rule.type, match);
+                    }
+                    return rule.tag;
+                });
+            });
+
+            // 2. Intelligent JSON/Key heuristic processing if input parses as JSON or has key/value format
+            try {
+                // Try parsing structural objects to handle specific generic key replacements
+                let isJson = false;
+                let jsonObj = null;
+                if ((text.trim().startsWith('{') && text.trim().endsWith('}')) || 
+                    (text.trim().startsWith('[') && text.trim().endsWith(']'))) {
+                    jsonObj = JSON.parse(text);
+                    isJson = true;
+                }
+
+                if (isJson) {
+                    const walkAndSanitize = (obj) => {
+                        if (obj && typeof obj === 'object') {
+                            for (let key in obj) {
+                                const lowerKey = key.toLowerCase();
+                                if (keyHeuristics[lowerKey] && typeof obj[key] === 'string') {
+                                    matchCount++;
+                                    const h = keyHeuristics[lowerKey];
+                                    obj[key] = (mode === 'faker' && h.type) ? getDeterministicFake(h.type, obj[key]) : h.tag;
+                                } else {
+                                    walkAndSanitize(obj[key]);
+                                }
+                            }
+                        }
+                    };
+                    // Deep clone to avoid mutating input directly during initial scans
+                    let cloned = JSON.parse(JSON.stringify(jsonObj));
+                    walkAndSanitize(cloned);
+                    processed = JSON.stringify(cloned, null, 2);
+                }
+            } catch (e) {
+                // Fallback to plain text regex scrubbing if JSON structural parse fails
+                // Handle key-value patterns in standard logs e.g. "Username: j_doe"
+                for (const [key, h] of Object.entries(keyHeuristics)) {
+                    const kvRegex = new RegExp(`(${key}\\s*[:=]\\s*)(['"]?)([^\\s,'"]+)(['"]?)`, 'gi');
+                    processed = processed.replace(kvRegex, (full, p1, p2, p3, p4) => {
+                        matchCount++;
+                        let replacement = h.tag;
+                        if (mode === 'faker' && h.type) {
+                            replacement = getDeterministicFake(h.type, p3);
+                        }
+                        return `${p1}${p2}${replacement}${p4}`;
+                    });
+                }
+            }
+
+            return { output: processed, count: matchCount };
+        }
+
+        // DOM Elements
+        const inputEl = document.getElementById('input-payload');
+        const outputEl = document.getElementById('output-payload');
+        const modeSelect = document.getElementById('mode-select');
+        const sampleSelect = document.getElementById('sample-select');
+        const btnClear = document.getElementById('btn-clear');
+        const btnPaste = document.getElementById('btn-paste');
+        const btnCopy = document.getElementById('btn-copy');
+        const inputStats = document.getElementById('input-stats');
+        const piiBadge = document.getElementById('pii-count-badge');
+        const toast = document.getElementById('toast');
+
+        function updateApp() {
+            const text = inputEl.value;
+            const mode = modeSelect.value;
+            
+            // Update input stats
+            const chars = text.length;
+            const lines = text.split('\n').length;
+            inputStats.textContent = `Chars: ${chars} | Lines: ${lines}`;
+
+            // Process text
+            const result = processText(text, mode);
+            outputEl.textContent = result.output;
+
+            // Update badge
+            if (result.count > 0) {
+                piiBadge.textContent = `${result.count} Sensitive Item${result.count === 1 ? '' : 's'} Sanitized`;
+                piiBadge.className = 'stat-badge';
+            } else {
+                piiBadge.textContent = 'No PII Detected / Clean';
+                piiBadge.className = 'stat-badge safe';
+            }
+        }
+
+        // Event Listeners
+        inputEl.addEventListener('input', updateApp);
+        modeSelect.addEventListener('change', updateApp);
+
+        sampleSelect.addEventListener('change', (e) => {
+            const key = e.target.value;
+            if (samples[key]) {
+                inputEl.value = samples[key];
+                updateApp();
+            }
+        });
+
+        btnClear.addEventListener('click', () => {
+            inputEl.value = '';
+            sampleSelect.selectedIndex = 0;
+            updateApp();
+            inputEl.focus();
+        });
+
+        btnPaste.addEventListener('click', async () => {
+            try {
+                const text = await navigator.clipboard.readText();
+                inputEl.value = text;
+                updateApp();
+                showToast('Pasted from clipboard!');
+            } catch (err) {
+                showToast('Clipboard access denied/unavailable');
+            }
+        });
+
+        btnCopy.addEventListener('click', () => {
+            const content = outputEl.textContent;
+            if (!content) return;
+            navigator.clipboard.writeText(content).then(() => {
+                showToast('Anonymized output copied!');
+            }).catch(() => {
+                showToast('Failed to copy');
+            });
+        });
+
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // Initial run
+        updateApp();
+    </script>
+</body>
+</html>

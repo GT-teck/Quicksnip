@@ -14,5 +14,11 @@
     "listing_file": "listings/web-app-security-audit-toolkit_listing.txt",
     "brand": "Quicksnips",
     "created_at": "2026-12-19T23:51:20.925249+00:00"
+  },
+  {
+    "slug": "pii-log-anonymizer",
+    "product_title": "PII Log & Payload Anonymizer",
+    "tagline": "Scrub secrets, tokens, and customer PII from raw logs and JSON entirely in your browser before sharing.",
+    "price_usd": 19
   }
 ]

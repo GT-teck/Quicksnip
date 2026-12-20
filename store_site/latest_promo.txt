@@ -1,1 +1,12 @@
-Terrified of shipping your new web app with glaring security holes? Don't pay thousands for enterprise audits. The Web App Security Audit & Header Generator gives solo builders an interactive threat checklist and instant CSP config tool right in your browser. Pick it up on Quicksnips today!
+Ever had an engineer accidentally paste a production API response containing user JWTs and phone numbers into a public Jira ticket or ChatGPT prompt?
+
+We kept hitting this friction: you need help debugging an edge case, but sanitizing nested JSON and multi-line stack traces by hand takes 15 minutes of tedious find-and-replace—and if you miss a single Bearer token, you've triggered a security incident.
+
+We built PII Log & Payload Anonymizer as a portable, single-file utility you can save directly to your desktop:
+
+- Zero Network Calls: Runs completely inside your browser sandbox. No telemetry, no backend, air-gap compatible.
+- Smart Pattern Recognition: Automatically identifies emails, credit cards, UUIDs, IP addresses, JWT tokens, AWS/Stripe keys, and phone numbers.
+- Deterministic Pseudonymization: Replaces identifiers consistently across your entire log bundle (e.g., user_189 always becomes user_masked_a3b9) so relationship logic stays intact for debugging.
+- Presets & Custom Rules: Add project-specific regex masks with one click and export sanitized files immediately.
+
+It's a one-time $19 purchase—no subscriptions, just an HTML file you keep forever.

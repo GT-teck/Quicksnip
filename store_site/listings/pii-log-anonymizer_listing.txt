@@ -1,0 +1,11 @@
+TITLE: PII Log & Payload Anonymizer
+PRICE: $19
+FILE: store_site/products/pii-log-anonymizer.html
+IMAGES: store_site/screenshots/pii-log-anonymizer_1.png , store_site/screenshots/pii-log-anonymizer_2.png
+
+DESCRIPTION:
+Instantly sanitize sensitive server logs, API payloads, and HAR captures right in your browser without ever exposing customer PII or auth tokens to the cloud.
+
+- 100% Client-Side Privacy: Runs entirely offline as a single file, ensuring your proprietary data and customer logs never touch a remote server.
+- Smart Detection & Replacement: Automatically strips and replaces emails, IP addresses, tokens, and PII with realistic fake data or deterministic placeholders.
+- Zero Configuration Overhead: Drop in any messy JSON, log file, or network capture and get clean, safe-to-share text instantly for Slack, Jira, or AI prompts.
